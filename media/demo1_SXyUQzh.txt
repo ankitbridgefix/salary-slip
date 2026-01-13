@@ -1,0 +1,82 @@
+elif kwargs.get('type') == 'cw' and next_meal_plan:
+            mp = next_meal_plan.recipes.all()
+            for ingredients in mp:
+                data=ingredients.id
+                getrecipe=RecipeIngredients.objects.filter(recipe=data)
+                dict_data={}
+                for i in getrecipe:
+                   dict_data={
+                       'ing':i.ingredients.name,
+                        'quantity':i.quantity,
+                        'discriptor':i.discriptor.discriptor_name,
+                        'measurement':i.measurement.name,
+                        'state':i.measurementstate.name
+                    }
+                   all_ing.append(dict_data)
+            l=all_ing
+            l1=l.copy()
+            l2=[dict(y) for y in set(tuple(x.items()) for x in l1)]
+
+            l3=copy.deepcopy(l2)
+
+            for i in range(0,len(l2)):
+                for j in range(0,len(l)):
+
+                   if l2[i]==l[j]:
+                       v=l[j]['quantity']
+                       l3[i]['quantity']+=v
+
+            for i in range(0,len(l3)):
+                v=l2[i]['quantity']
+                l3[i]['quantity']-=v
+            shopping_list = []
+            for ing in l3:
+                if ing['state'] == "Dry":
+                    measurement = "lb"
+                    if ing['measurement'] == "cups":
+                        quantity = (ing['quantity'])/2
+                    elif ing['measurement'] == "oz":
+                        quantity = (ing['quantity'])/16
+                    elif ing['measurement'] == "tbsp":
+                        quantity = (ing['quantity'])/32
+                    elif ing['measurement'] == "tsp":
+                        quantity = (ing['quantity'])/96
+                    elif (ing['measurement'] == "grams") or (ing['measurement'] == "gm"):
+                        quantity = (ing['quantity'])/455
+                    elif ing['measurement'] == "No":
+                        quantity = ing['quantity']
+                        measurement='No.'
+                    item = {
+                    "name": ing['ing'],
+                    "quantity": round(ing['quantity'],2),
+                    "measurement": measurement,
+                    "discriptor":ing['discriptor']
+                    }
+                    shopping_list.append(item)
+                elif ing['state'] == "Liquid":
+                    measurement = "gallon"
+                    if ing['measurement'] == "quarts":
+                        quantity = (ing['quantity'])/4
+                    elif ing['measurement'] == "pints":
+                        quantity = (ing['quantity'])/8
+                    if ing['measurement'] == "cups":
+                        quantity = (ing['quantity'])/16
+                    elif ing['measurement'] == "fl oz":
+                        quantity = (ing['quantity'])/128
+                    elif ing['measurement'] == "tbsp":
+                        quantity = (ing['quantity'])/256
+                    elif ing['measurement'] == "tsp":
+                        quantity = (ing['quantity'])/768
+                    elif ing['measurement'] == "ml":
+                        quantity = (ing['quantity'])/3800
+                    item = {
+                    "name": ing['ing'],
+                    "quantity": round(ing['quantity'],2),
+                    "measurement": measurement,
+                    "discriptor":ing['discriptor']
+                    }
+                    shopping_list.append(item)
+
+            context = {'shopping_list': shopping_list}
+            if kwargs.get("return"):
+                return context

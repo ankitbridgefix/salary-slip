@@ -1,0 +1,7 @@
+ For Opening Jupyter on Linux ============ Commands (jupyter-notebook --allow-root)
+  if (ing['quantity']) > 2:
+                            quantity = (ing['quantity'])/2
+                            measurement = "lb"
+                        else:
+                            quantity = (ing['quantity'])
+                            measurement = "lb"
